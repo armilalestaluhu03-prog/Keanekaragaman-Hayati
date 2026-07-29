@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis: Keanekaragaman Hayati Pulau Seram</title>
+<style>
+  :root{
+    --deep-sea: #0d3b3e;
+    --ocean: #146b70;
+    --lagoon: #3fa9a4;
+    --nutmeg: #8a4a2b;
+    --clove: #c1543a;
+    --sand: #f6f0e2;
+    --ink: #12242a;
+    --good: #2f8f5b;
+    --bad: #c1543a;
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(63,169,164,0.25), transparent 45%),
+      radial-gradient(circle at 90% 85%, rgba(193,84,58,0.18), transparent 45%),
+      var(--deep-sea);
+    color: var(--sand);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding: 32px 16px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:680px;
+  }
+  .masthead{
+    text-align:center;
+    margin-bottom: 22px;
+  }
+  .eyebrow{
+    font-family: 'Trebuchet MS', sans-serif;
+    letter-spacing: 3px;
+    text-transform:uppercase;
+    font-size: 12px;
+    color: var(--lagoon);
+    margin-bottom: 8px;
+  }
+  h1{
+    font-size: clamp(26px, 5vw, 38px);
+    margin: 0 0 6px;
+    line-height: 1.15;
+    color: var(--sand);
+  }
+  h1 em{
+    color: var(--clove);
+    font-style: normal;
+    border-bottom: 3px solid var(--clove);
+  }
+  .subtitle{
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 14px;
+    color: #cfe3e0;
+    opacity: 0.85;
+  }
+
+  /* progress: string of "cengkeh" (clove) dots representing questions answered */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin: 26px 0 18px;
+  }
+  .progress-track{
+    flex:1;
+    height: 8px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--lagoon), var(--clove));
+    width:0%;
+    transition: width .5s ease;
+  }
+  .progress-label{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    color: var(--lagoon);
+    white-space:nowrap;
+  }
+
+  .card{
+    background: rgba(246,240,226,0.06);
+    border: 1px solid rgba(246,240,226,0.15);
+    border-radius: var(--radius);
+    padding: 28px 26px 24px;
+    backdrop-filter: blur(6px);
+  }
+
+  .q-tag{
+    display:inline-block;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--deep-sea);
+    background: var(--lagoon);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .q-text{
+    font-size: 20px;
+    line-height:1.4;
+    margin: 0 0 20px;
+    color: var(--sand);
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
+  }
+  .option{
+    font-family:'Trebuchet MS', sans-serif;
+    text-align:left;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(246,240,226,0.25);
+    color: var(--sand);
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor:pointer;
+    transition: all .15s ease;
+    display:flex;
+    align-items:center;
+    gap: 12px;
+  }
+  .option:hover:not(:disabled){
+    background: rgba(63,169,164,0.18);
+    border-color: var(--lagoon);
+    transform: translateX(2px);
+  }
+  .option:disabled{ cursor:default; }
+  .option .letter{
+    flex-shrink:0;
+    width: 26px;
+    height:26px;
+    border-radius:50%;
+    border: 1px solid rgba(246,240,226,0.4);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 12px;
+  }
+  .option.correct{
+    background: rgba(47,143,91,0.25);
+    border-color: var(--good);
+  }
+  .option.correct .letter{ background: var(--good); border-color: var(--good); }
+  .option.wrong{
+    background: rgba(193,84,58,0.22);
+    border-color: var(--bad);
+  }
+  .option.wrong .letter{ background: var(--bad); border-color: var(--bad); }
+  .option.dim{ opacity: 0.45; }
+
+  .feedback{
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 14px;
+    line-height:1.5;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.good{ background: rgba(47,143,91,0.18); border-left: 3px solid var(--good); }
+  .feedback.bad{ background: rgba(193,84,58,0.15); border-left: 3px solid var(--bad); }
+
+  .next-btn{
+    margin-top: 18px;
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:bold;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+    font-size: 13px;
+    background: var(--clove);
+    color: var(--sand);
+    border:none;
+    padding: 14px;
+    border-radius: 12px;
+    cursor:pointer;
+    display:none;
+  }
+  .next-btn.show{ display:block; }
+  .next-btn:hover{ background: var(--nutmeg); }
+
+  /* Result screen */
+  .result{
+    text-align:center;
+    display:none;
+  }
+  .result.show{ display:block; }
+  .result .score{
+    font-size: 64px;
+    color: var(--lagoon);
+    margin: 6px 0;
+  }
+  .result .score span{ font-size: 28px; color: #cfe3e0; }
+  .result .verdict{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 15px;
+    color: #e6e0cf;
+    max-width: 480px;
+    margin: 10px auto 24px;
+    line-height:1.6;
+  }
+  .result-map{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin: 18px 0 26px;
+    flex-wrap:wrap;
+  }
+  .result-map span{
+    width: 14px; height:14px; border-radius:50%;
+    display:inline-block;
+  }
+  .retry-btn{
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:bold;
+    background: transparent;
+    color: var(--lagoon);
+    border: 1px solid var(--lagoon);
+    padding: 12px 26px;
+    border-radius: 12px;
+    cursor:pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .retry-btn:hover{ background: rgba(63,169,164,0.15); }
+
+  .quiz-body.hidden{ display:none; }
+
+  /* Start screen */
+  .start{
+    text-align:center;
+  }
+  .start.hidden{ display:none; }
+  .start p{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 14px;
+    color: #dfe9e6;
+    line-height:1.6;
+    max-width: 460px;
+    margin: 0 auto 22px;
+  }
+  .field{
+    text-align:left;
+    margin-bottom: 14px;
+  }
+  .field label{
+    display:block;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+    color: var(--lagoon);
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea{
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 15px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(246,240,226,0.25);
+    color: var(--sand);
+    padding: 12px 14px;
+    border-radius: 10px;
+    resize: vertical;
+  }
+  .field input::placeholder, .field textarea::placeholder{ color: rgba(246,240,226,0.4); }
+  .field input:focus, .field textarea:focus{
+    outline: none;
+    border-color: var(--lagoon);
+  }
+  .start-btn{
+    margin-top: 6px;
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:bold;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+    font-size: 13px;
+    background: var(--lagoon);
+    color: var(--deep-sea);
+    border:none;
+    padding: 14px;
+    border-radius: 12px;
+    cursor:pointer;
+  }
+  .start-btn:hover{ background: #57bdb8; }
+  .start-error{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    color: var(--clove);
+    margin: -6px 0 12px;
+    display:none;
+  }
+  .start-error.show{ display:block; }
+
+  /* Reflection + send */
+  .reflection{
+    text-align:left;
+    margin-top: 8px;
+    border-top: 1px solid rgba(246,240,226,0.15);
+    padding-top: 22px;
+  }
+  .reflection h3{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+    color: var(--lagoon);
+    margin: 0 0 4px;
+  }
+  .reflection p.hint{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 13px;
+    color: #cfe3e0;
+    opacity: 0.8;
+    margin: 0 0 14px;
+  }
+  .send-btn{
+    margin-top: 6px;
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:bold;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+    font-size: 13px;
+    background: #25D366;
+    color: #06301c;
+    border:none;
+    padding: 14px;
+    border-radius: 12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .send-btn:hover{ background:#2fe07a; }
+  .send-note{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 12px;
+    color: rgba(207,227,224,0.6);
+    margin-top: 10px;
+  }
+  .sent-tag{
+    display:none;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 13px;
+    color: var(--good);
+    margin-top: 10px;
+  }
+  .sent-tag.show{ display:block; }
+
+  footer.note{
+    text-align:center;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size: 11px;
+    color: rgba(207,227,224,0.5);
+    margin-top: 26px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <div class="eyebrow">Biologi · Kelas XI · Persebaran Biodiversitas</div>
+    <h1>Jejak Hayati <em>Pulau Seram</em></h1>
+    <div class="subtitle">Menelusuri kekayaan flora &amp; fauna Maluku lewat 10 soal</div>
+  </div>
+
+  <div class="progress-row">
+    <div class="progress-label" id="progressLabel">Soal 1/10</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="scoreLabel">Skor: 0</div>
+  </div>
+
+  <div class="card">
+    <div class="start" id="startScreen">
+      <div class="q-tag">Sebelum Mulai</div>
+      <p>Isi datamu dulu, supaya hasil kuis dan refleksimu bisa langsung dikirim ke guru lewat WhatsApp setelah selesai.</p>
+      <div class="field">
+        <label for="studentName">Nama Siswa</label>
+        <input type="text" id="studentName" placeholder="Tulis nama lengkapmu">
+      </div>
+      <div class="field">
+        <label for="studentClass">Kelas</label>
+        <input type="text" id="studentClass" placeholder="Contoh: XI IPA 2">
+      </div>
+      <div class="start-error" id="startError">Isi nama dan kelas terlebih dahulu ya.</div>
+      <button class="start-btn" id="startBtn">Mulai Kuis →</button>
+    </div>
+
+    <div class="quiz-body hidden" id="quizBody">
+      <div class="q-tag" id="qTag">Wallacea</div>
+      <p class="q-text" id="qText">Loading...</p>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn">Lanjut →</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="q-tag">Hasil Akhir</div>
+      <div class="score" id="finalScore">0<span>/10</span></div>
+      <div class="result-map" id="resultMap"></div>
+      <p class="verdict" id="verdict"></p>
+      <button class="retry-btn" id="retryBtn">Ulangi Kuis</button>
+
+      <div class="reflection">
+        <h3>Refleksi Belajar</h3>
+        <p class="hint">Tulis refleksi singkat sebelum mengirim hasil ke guru: apa yang paling kamu pahami, apa yang masih sulit, atau apa yang ingin kamu pelajari lebih lanjut.</p>
+        <div class="field">
+          <textarea id="reflectionText" rows="4" placeholder="Contoh: Saya baru tahu kalau Seram punya satwa endemik seperti bandicoot dan kakatua Seram. Bagian yang masih membingungkan adalah perbedaan konservasi in-situ dan ex-situ..."></textarea>
+        </div>
+        <button class="send-btn" id="sendBtn">📤 Kirim Hasil &amp; Refleksi ke Guru (WhatsApp)</button>
+        <div class="send-note">Akan membuka WhatsApp dengan pesan berisi nama, kelas, skor, rincian jawaban, dan refleksimu — tinggal ditekan kirim.</div>
+        <div class="sent-tag" id="sentTag">✓ WhatsApp terbuka. Jangan lupa tekan tombol kirim di sana.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">Materi: Sebaran keanekaragaman hayati Indonesia &amp; Taman Nasional Manusela, Pulau Seram, Maluku</footer>
+</div>
+
+<script>
+const questions = [
+  {
+    tag: "Posisi Biogeografi",
+    text: "Pulau Seram terletak di kawasan biogeografi apa, yang menjadikannya daerah peralihan flora-fauna Asia dan Australia?",
+    options: ["Wallacea", "Sundaland", "Sahul murni", "Zona Neotropik"],
+    correct: 0,
+    explain: "Seram berada di kawasan Wallacea, zona peralihan antara fauna Asiatis dan Australis, sehingga kaya spesies endemik unik."
+  },
+  {
+    tag: "Garis Pemisah",
+    text: "Karena posisinya di timur Garis Wallace, fauna Maluku (termasuk Seram) lebih dekat kekerabatannya dengan fauna wilayah mana?",
+    options: ["Asia daratan", "Australia/Papua", "Amerika Selatan", "Afrika"],
+    correct: 1,
+    explain: "Setelah melewati Garis Wallace, karakter fauna berangsur mengarah ke tipe Australis — terlihat pada burung-burung berwarna cerah dan marsupial di Seram."
+  },
+  {
+    tag: "Kawasan Konservasi",
+    text: "Kawasan konservasi utama di Pulau Seram yang menjadi pusat pelindung keanekaragaman hayati Maluku bernama...",
+    options: ["Taman Nasional Ujung Kulon", "Taman Nasional Manusela", "Cagar Alam Rafflesia", "Taman Nasional Komodo"],
+    correct: 1,
+    explain: "Taman Nasional Manusela di Pulau Seram, Maluku Tengah, adalah kawasan konservasi seluas sekitar 189.000 hektare yang melindungi hutan hujan, pegunungan, hingga pesisir."
+  },
+  {
+    tag: "Fisiografi",
+    text: "Gunung tertinggi di Provinsi Maluku, yang berada di dalam kawasan Taman Nasional Manusela, adalah...",
+    options: ["Gunung Rinjani", "Gunung Binaiya", "Gunung Latimojong", "Gunung Bawakaraeng"],
+    correct: 1,
+    explain: "Gunung Binaiya (± 3.027 mdpl) adalah puncak tertinggi di Maluku dan menjadi bagian penting topografi Manusela yang menciptakan gradasi ekosistem dari pesisir hingga pegunungan."
+  },
+  {
+    tag: "Tipe Ekosistem",
+    text: "Manakah yang BUKAN termasuk tipe hutan/ekosistem yang ditemukan di kawasan Pulau Seram?",
+    options: ["Hutan hujan dataran rendah", "Hutan sagu", "Hutan kerangas", "Hutan gugur subtropis"],
+    correct: 3,
+    explain: "Seram memiliki hutan hujan dataran rendah, hutan kerangas (tanah miskin hara), dan hutan sagu di lembah sungai — bukan hutan gugur subtropis yang merupakan tipe iklim lintang tinggi."
+  },
+  {
+    tag: "Flora Khas",
+    text: "Sagu memiliki peran penting bagi masyarakat adat Seram karena berfungsi sebagai...",
+    options: ["Bahan bangunan utama rumah adat", "Sumber pangan pokok sekaligus simbol hubungan manusia-alam", "Obat tradisional langka", "Bahan pewarna kain tenun"],
+    correct: 1,
+    explain: "Hutan sagu menjadi nadi kehidupan masyarakat adat Seram — sumber pangan pokok sekaligus simbol hubungan erat antara manusia dan alam di kawasan tersebut."
+  },
+  {
+    tag: "Fauna Endemik",
+    text: "Burung endemik berikut ditemukan di Taman Nasional Manusela, KECUALI...",
+    options: ["Kakatua Seram (Cacatua moluccensis)", "Nuri tengkuk ungu (Lorius domicella)", "Cendrawasih kuning kecil", "Kesturi Ternate (Lorius garrulus)"],
+    correct: 2,
+    explain: "Kakatua Seram, nuri tengkuk ungu, dan kesturi Ternate adalah burung endemik khas Manusela. Cendrawasih kuning kecil lebih identik dengan Papua/Papua Nugini, bukan spesies endemik utama Seram."
+  },
+  {
+    tag: "Fauna Endemik",
+    text: "Mamalia berkantung (marsupial) nokturnal yang menjadi satwa endemik khas Pulau Seram adalah...",
+    options: ["Kanguru pohon", "Bandicoot Seram (Rhyncomeles prattorum)", "Kuskus beruang", "Walabi rawa"],
+    correct: 1,
+    explain: "Bandicoot Seram (Rhyncomeles prattorum) adalah marsupial darat nokturnal endemik yang hanya ditemukan di Pulau Seram, bersama kuskus (Spilocuscus maculatus)."
+  },
+  {
+    tag: "Ancaman Kelestarian",
+    text: "Ancaman utama yang paling relevan bagi satwa endemik Seram seperti burung nuri dan kakatua adalah...",
+    options: ["Perburuan dan perdagangan liar", "Kekeringan ekstrem", "Invasi predator dari benua lain", "Polusi udara industri berat"],
+    correct: 0,
+    explain: "Perburuan liar dan perdagangan satwa ilegal menjadi ancaman nyata bagi burung-burung endemik Seram yang bernilai jual tinggi seperti kakatua dan nuri."
+  },
+  {
+    tag: "Upaya Pelestarian",
+    text: "Perlindungan satwa dan hutan endemik langsung di habitat aslinya seperti di Taman Nasional Manusela disebut konservasi...",
+    options: ["Ex-situ", "In-situ", "Restorasi genetik", "Domestikasi"],
+    correct: 1,
+    explain: "Konservasi in-situ adalah perlindungan spesies langsung di habitat aslinya — persis seperti fungsi Taman Nasional Manusela bagi flora-fauna endemik Seram."
+  }
+];
+
+const TEACHER_WHATSAPP = "6281344857410"; // 081344857410 dalam format internasional
+
+let current = 0;
+let score = 0;
+let answered = false;
+const results = [];
+
+const startScreen = document.getElementById('startScreen');
+const startBtn = document.getElementById('startBtn');
+const startError = document.getElementById('startError');
+const studentName = document.getElementById('studentName');
+const studentClass = document.getElementById('studentClass');
+const reflectionText = document.getElementById('reflectionText');
+const sendBtn = document.getElementById('sendBtn');
+const sentTag = document.getElementById('sentTag');
+
+const qTag = document.getElementById('qTag');
+const qText = document.getElementById('qText');
+const optionsEl = document.getElementById('options');
+const feedbackEl = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const scoreLabel = document.getElementById('scoreLabel');
+const quizBody = document.getElementById('quizBody');
+const resultEl = document.getElementById('result');
+const finalScore = document.getElementById('finalScore');
+const verdict = document.getElementById('verdict');
+const resultMap = document.getElementById('resultMap');
+const retryBtn = document.getElementById('retryBtn');
+
+function renderQuestion(){
+  answered = false;
+  const q = questions[current];
+  qTag.textContent = q.tag;
+  qText.textContent = q.text;
+  optionsEl.innerHTML = '';
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = '';
+  nextBtn.className = 'next-btn';
+
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx));
+    optionsEl.appendChild(btn);
+  });
+
+  progressLabel.textContent = `Soal ${current+1}/${questions.length}`;
+  progressFill.style.width = `${(current/questions.length)*100}%`;
+  scoreLabel.textContent = `Skor: ${score}`;
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = optionsEl.querySelectorAll('.option');
+  opts.forEach((o, i) => {
+    o.disabled = true;
+    if(i === q.correct){ o.classList.add('correct'); }
+    else if(i === idx){ o.classList.add('wrong'); }
+    else { o.classList.add('dim'); }
+  });
+
+  const isCorrect = idx === q.correct;
+  if(isCorrect) score++;
+  results.push(isCorrect);
+
+  feedbackEl.classList.add('show');
+  feedbackEl.classList.add(isCorrect ? 'good' : 'bad');
+  feedbackEl.textContent = (isCorrect ? '✓ Benar. ' : '✗ Kurang tepat. ') + q.explain;
+
+  nextBtn.classList.add('show');
+  nextBtn.textContent = current === questions.length - 1 ? 'Lihat Hasil →' : 'Lanjut →';
+  scoreLabel.textContent = `Skor: ${score}`;
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  if(current < questions.length){
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult(){
+  quizBody.classList.add('hidden');
+  resultEl.classList.add('show');
+  progressFill.style.width = '100%';
+  progressLabel.textContent = `Soal ${questions.length}/${questions.length}`;
+  finalScore.innerHTML = `${score}<span>/${questions.length}</span>`;
+
+  resultMap.innerHTML = '';
+  results.forEach(r => {
+    const dot = document.createElement('span');
+    dot.style.background = r ? '#2f8f5b' : '#c1543a';
+    resultMap.appendChild(dot);
+  });
+
+  let msg;
+  if(score >= 9){
+    msg = "Luar biasa! Kamu benar-benar memahami persebaran hayati Seram — dari posisi Wallacea, ekosistem Manusela, sampai satwa endemiknya.";
+  } else if(score >= 7){
+    msg = "Bagus! Pemahamanmu tentang keanekaragaman hayati Maluku sudah solid, tinggal perdalam sedikit soal fauna dan tipe ekosistem endemik.";
+  } else if(score >= 4){
+    msg = "Cukup baik sebagai awal. Coba baca ulang bagian tentang Wallacea, Taman Nasional Manusela, dan satwa endemik Seram, lalu ulangi kuis ini.";
+  } else {
+    msg = "Masih perlu banyak latihan. Fokuskan bacaan pada posisi biogeografi Seram dan spesies-spesies endemik khas Manusela sebelum mencoba lagi.";
+  }
+  verdict.textContent = msg;
+}
+
+retryBtn.addEventListener('click', () => {
+  current = 0; score = 0; results.length = 0;
+  resultEl.classList.remove('show');
+  quizBody.classList.remove('hidden');
+  renderQuestion();
+});
+
+startBtn.addEventListener('click', () => {
+  if(!studentName.value.trim() || !studentClass.value.trim()){
+    startError.classList.add('show');
+    return;
+  }
+  startError.classList.remove('show');
+  startScreen.classList.add('hidden');
+  quizBody.classList.remove('hidden');
+  renderQuestion();
+});
+
+sendBtn.addEventListener('click', () => {
+  const name = studentName.value.trim() || '(nama belum diisi)';
+  const kelas = studentClass.value.trim() || '(kelas belum diisi)';
+  const reflection = reflectionText.value.trim() || '(belum menulis refleksi)';
+
+  let rincian = '';
+  questions.forEach((q, i) => {
+    const mark = results[i] ? '✅' : '❌';
+    rincian += `${mark} Soal ${i+1}: ${q.tag}\n`;
+  });
+
+  const pesan =
+`*Laporan Hasil Kuis - Keanekaragaman Hayati Pulau Seram*
+
+Nama: ${name}
+Kelas: ${kelas}
+Skor: ${score}/${questions.length}
+
+Rincian jawaban:
+${rincian}
+Refleksi siswa:
+${reflection}`;
+
+  const url = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(pesan)}`;
+  window.open(url, '_blank');
+  sentTag.classList.add('show');
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
